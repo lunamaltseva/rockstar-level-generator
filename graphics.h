@@ -36,12 +36,42 @@ inline void InitGraphics() {
 }
 
 inline void drawKeys() {
-    const Vector2 rowDimensions = {4.0f * keySize, keySize};
-    const Vector2 rowPosition = pivotOffset({0.5f * screen_size.x, 0.8f * screen_size.y}, rowDimensions, Pivot::Center);
-    drawTexture(lastPressedKey == KEY_ONE   ? key1Pressed : key1, {rowPosition.x + keySize * 0.0f, rowPosition.y}, keySize);
-    drawTexture(lastPressedKey == KEY_TWO   ? key2Pressed : key2, {rowPosition.x + keySize * 1.0f, rowPosition.y}, keySize);
-    drawTexture(lastPressedKey == KEY_THREE ? key3Pressed : key3, {rowPosition.x + keySize * 2.0f, rowPosition.y}, keySize);
-    drawTexture(lastPressedKey == KEY_FOUR  ? key4Pressed : key4, {rowPosition.x + keySize * 3.0f, rowPosition.y}, keySize);
+    {
+        const Vector2 rowDimensions = {4.0f * keySize, keySize};
+        const Vector2 rowPosition = pivotOffset({0.5f * screen_size.x, 0.7f * screen_size.y}, rowDimensions, Pivot::Center);
+        drawTexture((lastPressedKey == KEY_ONE   ? key1Pressed : key1), {rowPosition.x + keySize * 0.0f, rowPosition.y}, keySize);
+        drawTexture((lastPressedKey == KEY_TWO   ? key2Pressed : key2), {rowPosition.x + keySize * 1.0f, rowPosition.y}, keySize);
+        drawTexture((lastPressedKey == KEY_THREE ? key3Pressed : key3), {rowPosition.x + keySize * 2.0f, rowPosition.y}, keySize);
+        drawTexture((lastPressedKey == KEY_FOUR  ? key4Pressed : key4), {rowPosition.x + keySize * 3.0f, rowPosition.y}, keySize);
+    }
+
+    {
+        const Vector2 rowDimensions = {3.0f * keySize, keySize};
+        const Vector2 rowPosition = pivotOffset({0.05f * screen_size.x, 0.7f * screen_size.y}, rowDimensions, Pivot::CenterLeft);
+
+        switch (state) {
+        case practice:
+            drawTexture(keyRecord,        {rowPosition.x + keySize * 0.0f, rowPosition.y}, keySize);
+            drawTexture(keySaveBlocked,   {rowPosition.x + keySize * 1.0f, rowPosition.y}, keySize);
+            drawTexture(keyDeleteBlocked, {rowPosition.x + keySize * 2.0f, rowPosition.y}, keySize);
+            break;
+        case awaiting:
+            drawTexture(keyRecordPressed, {rowPosition.x + keySize * 0.0f, rowPosition.y}, keySize);
+            drawTexture(keySaveBlocked,   {rowPosition.x + keySize * 1.0f, rowPosition.y}, keySize);
+            drawTexture(keyDeleteBlocked, {rowPosition.x + keySize * 2.0f, rowPosition.y}, keySize);
+            break;
+        case recording:
+            drawTexture(keyRecordPressed, {rowPosition.x + keySize * 0.0f, rowPosition.y}, keySize);
+            drawTexture(keySaveBlocked,   {rowPosition.x + keySize * 1.0f, rowPosition.y}, keySize);
+            drawTexture(keyDeleteBlocked, {rowPosition.x + keySize * 2.0f, rowPosition.y}, keySize);
+            break;
+        case deciding:
+            drawTexture(keyRecordBlocked, {rowPosition.x + keySize * 0.0f, rowPosition.y}, keySize);
+            drawTexture(keySave,          {rowPosition.x + keySize * 1.0f, rowPosition.y}, keySize);
+            drawTexture(keyDelete,        {rowPosition.x + keySize * 2.0f, rowPosition.y}, keySize);
+            break;
+        }
+    }
 }
 
 #endif //GRAPHICS_H
