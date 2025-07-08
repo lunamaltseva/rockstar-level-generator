@@ -24,6 +24,8 @@ inline void loadImages() {
     keySaveBlocked = LoadTexture("data/textures/key_save_blocked.png");
     keyDelete = LoadTexture("data/textures/key_delete.png");
     keyDeleteBlocked = LoadTexture("data/textures/key_delete_blocked.png");
+
+    counter = LoadTexture("data/textures/counter.png");
 }
 
 inline void unloadImages() {
@@ -45,6 +47,7 @@ inline void loadSounds() {
     key2Sound = LoadSound("data/sounds/2.ogg");
     key3Sound = LoadSound("data/sounds/3.ogg");
     key4Sound = LoadSound("data/sounds/4.ogg");
+    clickSound = LoadSound("data/sounds/click.ogg");
 }
 
 inline void unloadSounds() {

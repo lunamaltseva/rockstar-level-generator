@@ -14,5 +14,6 @@ add_executable(rockstar main.cpp
         assets.h
         globals.h
         graphics.h
-        keypad.h)
+        keypad.h
+        export.h)
 target_link_libraries(rockstar PRIVATE raylib)

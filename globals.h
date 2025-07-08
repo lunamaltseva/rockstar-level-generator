@@ -2,21 +2,29 @@
 #define GLOBALS_H
 
 #include <string>
+#include <vector>
+#include <chrono>
 
 #include "raylib.h"
 
-inline float timeElapsed = 0.0f;
+inline std::chrono::steady_clock::time_point startTime;
 inline KeyboardKey lastPressedKey;
-inline float unscaledKeySize = 160.0f;
+inline float unscaledKeySize = 120.0f;
 inline Font menu_font;
 
-enum State {
-    practice,
-    awaiting,
-    recording,
-    deciding
+struct Pick {
+    KeyboardKey type;
+    long long timestamp;
 };
-inline State state = practice;
+
+inline std::vector<Pick> picks;
+
+inline enum ProgramState {
+    practice,
+    standby,
+    recording,
+    saving
+} programState = practice;
 
 // UI
 inline constexpr float SCREEN_SCALE_DIVISOR = 700.0f; // The divisor was found through experimentation
@@ -29,7 +37,10 @@ inline Texture2D key1, key2, key3, key4, key1Pressed, key2Pressed, key3Pressed, 
 inline Texture2D keyRecord, keyRecordPressed, keyRecordBlocked;
 inline Texture2D keySave, keySaveBlocked;
 inline Texture2D keyDelete, keyDeleteBlocked;
+inline Texture2D counter;
+
 inline Sound key1Sound, key2Sound, key3Sound, key4Sound;
+inline Sound clickSound;
 
 namespace Pivot {
     enum pivot {
@@ -44,7 +55,7 @@ struct Text {
     Color color = WHITE;
 
     Font *font = &menu_font;
-    float size = 160.0f;
+    float size = 80.0f;
     float spacing = 4.0f;
 
     Vector2 position = {0.5f, 0.5f};

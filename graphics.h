@@ -35,10 +35,66 @@ inline void InitGraphics() {
     keySize = unscaledKeySize * screen_scale;
 }
 
+inline void drawCounter() {
+    const Vector2 rowDimensions = {3.0f * keySize, keySize};
+    const Vector2 rowPosition = pivotOffset({0.95f * screen_size.x, 0.85f * screen_size.y}, rowDimensions, Pivot::CenterRight);
+    drawTexture(counter, rowPosition, rowDimensions);
+
+    std::string timeString;
+    if (programState == recording) {
+        long long timestamp = std::chrono::duration_cast<std::chrono::milliseconds>(
+                std::chrono::steady_clock::now() - startTime
+                ).count();
+        timeString = std::to_string(timestamp / 1000);
+        timeString += "." + std::to_string(timestamp % 1000 / 100) + "s";
+    }
+    else
+        timeString = "0.0s";
+    Text time = {timeString};
+    time.position = {0.72f, 0.85f};
+    time.size = 75.0f;
+    time.pivot = Pivot::CenterLeft;
+    drawText(time);
+}
+
+inline void drawPicks() {
+    const float y1 = screen_size.y * 0.15f,
+                y2 = screen_size.y * 0.3f,
+                y3 = screen_size.y * 0.45f,
+                y4 = screen_size.y * 0.6f;
+    DrawLineEx({0, y1}, {screen_size.x, y1}, 3.0f, GRAY);
+    DrawLineEx({0, y2}, {screen_size.x, y2}, 3.0f, GRAY);
+    DrawLineEx({0, y3}, {screen_size.x, y3}, 3.0f, GRAY);
+    DrawLineEx({0, y4}, {screen_size.x, y4}, 3.0f, GRAY);
+
+    for (auto &v : picks) {
+        const float keySize = unscaledKeySize * screen_scale * 0.8f;
+        const long long timestamp = std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::steady_clock::now() - startTime
+        ).count() - v.timestamp;
+
+        float y;
+        switch (v.type) {
+            case KEY_ONE: y = y1; break;
+            case KEY_TWO: y = y2; break;
+            case KEY_THREE: y = y3; break;
+            case KEY_FOUR: y = y4; break;
+        }
+        const float x = screen_size.x - 0.13f*static_cast<float>(timestamp);
+        const Vector2 pos = pivotOffset({x, y}, {keySize, keySize}, Pivot::Center);
+        switch (v.type) {
+            case KEY_ONE:   drawTexture(key1, pos, keySize); break;
+            case KEY_TWO:   drawTexture(key2, pos, keySize); break;
+            case KEY_THREE: drawTexture(key3, pos, keySize); break;
+            case KEY_FOUR:  drawTexture(key4, pos, keySize); break;
+        }
+    }
+}
+
 inline void drawKeys() {
     {
         const Vector2 rowDimensions = {4.0f * keySize, keySize};
-        const Vector2 rowPosition = pivotOffset({0.5f * screen_size.x, 0.7f * screen_size.y}, rowDimensions, Pivot::Center);
+        const Vector2 rowPosition = pivotOffset({0.5f * screen_size.x, 0.85f * screen_size.y}, rowDimensions, Pivot::Center);
         drawTexture((lastPressedKey == KEY_ONE   ? key1Pressed : key1), {rowPosition.x + keySize * 0.0f, rowPosition.y}, keySize);
         drawTexture((lastPressedKey == KEY_TWO   ? key2Pressed : key2), {rowPosition.x + keySize * 1.0f, rowPosition.y}, keySize);
         drawTexture((lastPressedKey == KEY_THREE ? key3Pressed : key3), {rowPosition.x + keySize * 2.0f, rowPosition.y}, keySize);
@@ -47,15 +103,15 @@ inline void drawKeys() {
 
     {
         const Vector2 rowDimensions = {3.0f * keySize, keySize};
-        const Vector2 rowPosition = pivotOffset({0.05f * screen_size.x, 0.7f * screen_size.y}, rowDimensions, Pivot::CenterLeft);
+        const Vector2 rowPosition = pivotOffset({0.05f * screen_size.x, 0.85f * screen_size.y}, rowDimensions, Pivot::CenterLeft);
 
-        switch (state) {
+        switch (programState) {
         case practice:
             drawTexture(keyRecord,        {rowPosition.x + keySize * 0.0f, rowPosition.y}, keySize);
             drawTexture(keySaveBlocked,   {rowPosition.x + keySize * 1.0f, rowPosition.y}, keySize);
             drawTexture(keyDeleteBlocked, {rowPosition.x + keySize * 2.0f, rowPosition.y}, keySize);
             break;
-        case awaiting:
+        case standby:
             drawTexture(keyRecordPressed, {rowPosition.x + keySize * 0.0f, rowPosition.y}, keySize);
             drawTexture(keySaveBlocked,   {rowPosition.x + keySize * 1.0f, rowPosition.y}, keySize);
             drawTexture(keyDeleteBlocked, {rowPosition.x + keySize * 2.0f, rowPosition.y}, keySize);
@@ -65,7 +121,7 @@ inline void drawKeys() {
             drawTexture(keySaveBlocked,   {rowPosition.x + keySize * 1.0f, rowPosition.y}, keySize);
             drawTexture(keyDeleteBlocked, {rowPosition.x + keySize * 2.0f, rowPosition.y}, keySize);
             break;
-        case deciding:
+        case saving:
             drawTexture(keyRecordBlocked, {rowPosition.x + keySize * 0.0f, rowPosition.y}, keySize);
             drawTexture(keySave,          {rowPosition.x + keySize * 1.0f, rowPosition.y}, keySize);
             drawTexture(keyDelete,        {rowPosition.x + keySize * 2.0f, rowPosition.y}, keySize);

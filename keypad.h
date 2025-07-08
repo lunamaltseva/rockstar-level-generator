@@ -20,6 +20,12 @@ inline bool isKeyboardKeyPressed() {
             case KEY_THREE: play(key3Sound); break;
             case KEY_FOUR:  play(key4Sound); break;
         }
+
+        if (programState == recording || programState == standby) {
+            long long timestamp = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - startTime).count();
+            picks.push_back({key, timestamp});
+        }
+
         return true;
     }
     return false;
@@ -29,6 +35,7 @@ inline void isKeyboardKeyDown() {
     if (IsKeyDown(lastPressedKey)) {
         return;
     }
+
     lastPressedKey = KEY_NULL;
 }
 
