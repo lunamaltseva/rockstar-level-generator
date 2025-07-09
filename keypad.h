@@ -4,7 +4,7 @@
 #include "raylib.h"
 #include "globals.h"
 
-inline bool isKeyboardKeyPressed() {
+inline bool isKeypadKeyPressed() {
     KeyboardKey key = KEY_NULL;
     if (IsKeyPressed(KEY_ONE))        key = KEY_ONE;
     else if (IsKeyPressed(KEY_TWO))   key = KEY_TWO;
@@ -31,7 +31,7 @@ inline bool isKeyboardKeyPressed() {
     return false;
 }
 
-inline void isKeyboardKeyDown() {
+inline void isKeypadKeyDown() {
     if (IsKeyDown(lastPressedKey)) {
         return;
     }

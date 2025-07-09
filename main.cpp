@@ -6,13 +6,13 @@
 #include "graphics.h"
 #include "assets.h"
 #include "keypad.h"
-#include "export.h"
+#include "utilities.h"
 
 void update() {
     switch (programState) {
         case practice:
-            isKeyboardKeyDown();
-            isKeyboardKeyPressed();
+            isKeypadKeyDown();
+            isKeypadKeyPressed();
             if (IsKeyPressed(KEY_R)) {
                 programState = standby;
                 play(clickSound);
@@ -20,21 +20,23 @@ void update() {
             break;
         case standby:
             startTime = std::chrono::steady_clock::now();
-            if (isKeyboardKeyPressed()) {
+            if (isKeypadKeyPressed()) {
                 programState = recording;
             }
             break;
         case recording:
-            isKeyboardKeyDown();
-            isKeyboardKeyPressed();
+            isKeypadKeyDown();
+            isKeypadKeyPressed();
             if (IsKeyPressed(KEY_R)) {
                 programState = saving;
                 play(clickSound);
             }
             break;
         case saving:
+            startTime = std::chrono::steady_clock::now() - std::chrono::milliseconds(picks.back().timestamp);
+
             if (IsKeyPressed(KEY_S)) {
-                writePicksAsCArray("output.txt");
+                outputPicks("output.txt");
             }
             if (IsKeyPressed(KEY_S) || IsKeyPressed(KEY_D)) {
                 picks.clear();
@@ -53,7 +55,7 @@ void draw() {
 }
 
 int main() {
-    SetConfigFlags(FLAG_VSYNC_HINT /*| FLAG_MSAA_4X_HINT*/);
+    SetConfigFlags(FLAG_VSYNC_HINT);
     InitWindow(800, 400, "Composer");
     SetTargetFPS(60);
 
@@ -61,7 +63,7 @@ int main() {
     InitAudioDevice();
     loadImages();
     loadSounds();
-    menu_font = LoadFont("");
+    loadFonts();
 
     while (!WindowShouldClose()) {
         BeginDrawing();
