@@ -7,6 +7,12 @@
 
 #include "raylib.h"
 
+// Output type
+inline enum OutputType {
+    KEYS,
+    MUSIC
+} outputType = MUSIC;
+
 // Mechanics
 inline std::chrono::steady_clock::time_point startTime;
 inline KeyboardKey lastPressedKey;
@@ -54,9 +60,11 @@ inline Texture2D keySave, keySaveBlocked;
 inline Texture2D keyDelete, keyDeleteBlocked;
 inline Texture2D counter;
 
-// Sounds
+// Sounds & Music
 inline Sound key1Sound, key2Sound, key3Sound, key4Sound;
 inline Sound clickSound;
+
+inline Music trackMusic;
 
 // Program State
 inline enum ProgramState {

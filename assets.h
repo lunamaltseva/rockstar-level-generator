@@ -87,4 +87,23 @@ inline void stop(const Sound &sound) {
     StopSound(sound);
 }
 
+inline void loadMusic() {
+    trackMusic = LoadMusicStream("data/music/track.ogg");
+}
+
+inline void unloadMusic() {
+    UnloadMusicStream(trackMusic);
+}
+
+inline void play(Music &music) {
+    PlayMusicStream(music);
+    UpdateMusicStream(music);
+}
+
+inline void stop(Music &music) {
+    SeekMusicStream(music, 0.0f);
+    UpdateMusicStream(music);
+    StopMusicStream(music);
+}
+
 #endif //ASSETS_H

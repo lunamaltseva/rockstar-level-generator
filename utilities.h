@@ -27,10 +27,10 @@ inline void outputPicks(const std::string& filename) {
     std::ofstream out(filename);
     if (!out) throw std::runtime_error("Failed to open file for writing.");
 
-    out << "inline const size_t picksSize = " << picks.size() << ";\nPick track[picksSize] = {\n    ";
+    out << "inline const size_t trackSize = " << picks.size() << ";\ninline Pick track[trackSize] = {\n    ";
 
     for (size_t i = 0; i < picks.size(); ++i) {
-        out << "{" << picks[i].type << "," << picks[i].timestamp << "}";
+        out << "{static_cast<KeyboardKey>(" << picks[i].type << ")," << picks[i].timestamp << "}";
         if (i + 1 != picks.size()) out << ", ";
     }
 

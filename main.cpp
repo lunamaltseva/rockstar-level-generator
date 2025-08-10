@@ -20,11 +20,12 @@ void update() {
             break;
         case standby:
             startTime = std::chrono::steady_clock::now();
-            if (isKeypadKeyPressed()) {
+            if (isKeypadKeyPressed() || outputType == MUSIC) {
                 programState = recording;
             }
             break;
         case recording:
+            if (outputType == MUSIC) play(trackMusic);
             isKeypadKeyDown();
             isKeypadKeyPressed();
             if (IsKeyPressed(KEY_R)) {
@@ -33,7 +34,9 @@ void update() {
             }
             break;
         case saving:
-            startTime = std::chrono::steady_clock::now() - std::chrono::milliseconds(picks.back().timestamp);
+            if (outputType == MUSIC) stop(trackMusic);
+
+            startTime = std::chrono::steady_clock::now() - std::chrono::milliseconds(!picks.empty() ? picks.back().timestamp : 0);
 
             if (IsKeyPressed(KEY_S)) {
                 outputPicks("output.txt");
@@ -55,14 +58,14 @@ void draw() {
 }
 
 int main() {
-    SetConfigFlags(FLAG_VSYNC_HINT);
     InitWindow(800, 400, "Composer");
-    SetTargetFPS(60);
+    SetTargetFPS(1000);
 
     InitGraphics();
     InitAudioDevice();
     loadImages();
     loadSounds();
+    loadMusic();
     loadFonts();
 
     while (!WindowShouldClose()) {
@@ -75,6 +78,10 @@ int main() {
         EndDrawing();
     }
 
+    unloadFonts();
+    unloadMusic();
+    unloadSounds();
+    unloadImages();
     CloseAudioDevice();
     CloseWindow();
 
